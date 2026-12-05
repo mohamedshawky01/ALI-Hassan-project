@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+:root {
+  --erp-canvas: #F8FAFC;
+  --erp-surface: #FFFFFF;
+  --erp-border: #E2E8F0;
+  --erp-primary: #0F766E;
+  --erp-primary-dark: #115E59;
+  --erp-accent: #0D9488;
+  --erp-success: #059669;
+  --erp-warning: #D97706;
+  --erp-danger: #DC2626;
+  --erp-text-primary: #0F172A;
+  --erp-text-secondary: #64748B;
+  --erp-text-muted: #94A3B8;
+
+  --font-arabic: "IBM Plex Sans Arabic", "Cairo", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-arabic);
+    direction: rtl;
+    background-color: var(--erp-canvas);
+    color: var(--erp-text-primary);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--erp-canvas);
+    color: var(--erp-text-primary);
+    font-feature-settings: "tnum" 1;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.print-only-portal {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 6mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #root {
+    display: none !important;
+  }
+
+  .print-only-portal {
+    display: block !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .print-sheet-80mm {
+    width: 72mm !important;
+    max-width: 72mm !important;
+    margin: 0 auto !important;
+    padding: 2mm !important;
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+    border: none !important;
+  }
+
+  .print-sheet-a4 {
+    width: 100% !important;
+    max-width: 196mm !important;
+    margin: 0 auto !important;
+    padding: 4mm !important;
+    border: none !important;
+  }
+}
+

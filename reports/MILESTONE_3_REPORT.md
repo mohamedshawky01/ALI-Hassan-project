@@ -65,9 +65,17 @@ tests/e2e/run-smoke.mjs                     (runner portability fix)
 - Verify the MTO deposit/delivery document sequence against accountant policy (§9 Q4).
 - Check Arabic print output for delivered-order documents on the 80mm/A4 printers.
 
+## Mock-only items
+
+The following milestone 3 behavior is mock-only (backed by fixture data and mock rules; not validated against the real `client_erp` BFF until Milestone 6):
+- Seed orders/MOs, serial numbers and lot numbers; MO numbering sequence; required-lot computation for a fridge; order/MO status transitions.
+- Timeout-after-success / unknown-outcome idempotency semantics (IdempotencyStore, RequestSequencer).
+- RTL/layout rules (no horizontal overflow at 1366/390px, scanner input focus after Enter, Arabic keyboard guard) enforced by e2e on the mock UI.
+- Money math in the mock layer only; the UI shows backend-computed totals (per the financial-rules lint guard).
+
 ## Assumptions & Gaps
 
 - Mock rules (MO number sequencing, work-order list, required-lot set for a fridge) are fixture-driven placeholders until Milestone 0 validates the real BFF contract.
-- `updateWorkOrderStep` is not idempotency-keyed (the plan's `ErpApiService` signature has no key); the UI locks the button and refetches after each toggle.
+- `updateWorkOrderStep` is now idempotency-keyed: the service signature is `updateWorkOrderStep(moId, workOrderId, status, idempotencyKey)`; `MoDetailPanel` creates the key via `IdempotencyStore.getOrCreateKey('manufacturing.updateWorkOrderStep', {moId, workOrderId, status}, 'تحديث خطوة التشغيل')` and wraps the call with `runIdempotentMutation`, so replays resolve to the stored operation instead of re-running the step (see Milestone 5 final report).
 - Cash sale and inventory pickers are refreshed after MO completion via screen refetch; there is no global query cache in this codebase.
 - Playwright runs headless Chromium via the Node API here; the suite remains unchanged for staging in Milestone 6.

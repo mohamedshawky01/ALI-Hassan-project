@@ -79,4 +79,12 @@ Static greps performed: no `services/api/mock` imports under `src` (outside the 
 - `transferStock` moves serial locations when `serials` is provided; quantity fields (`qty`) are ignored in that mode (serial count is authoritative).
 - The `lowStockSuggestedRoute` shortcuts assume a `FINISHED_FRIDGE` low stock maps to MO and others to PO; this is a UI convenience, not a business rule.
 - Milestone 0 must validate the real `client_erp` contract for: `adjustStock`, `transferStock` (with `serials`), `traceSerial`, `traceLot`, `receivePurchaseOrder` lot handling, and the `listManufacturingOrders` `requiredLots` re-shaping.
-- M5 screens (warranty/eta) remain placeholder routes until Milestone 5.
+
+## Mock-only items
+
+The following milestone 4 behavior is mock-only (backed by fixture data and mock rules; not validated against the real `client_erp` BFF until Milestone 6):
+- Seed stock (serials, lots, components), inventory search and filter rules, low-stock alert thresholds.
+- Adjustment/transfer validation rules and mock `transferStock` location movement when `serials` is provided.
+- PO numbering, supplier pick list, and receive lot validation rules.
+- Idempotency semantics (IdempotencyStore replays, unknown-outcome recovery) for stock adjustments, transfers, PO create/receive.
+- RTL/layout rules (no horizontal overflow at 1366/390px, scanner input focus after Enter, Arabic keyboard guard) enforced by e2e on the mock UI.

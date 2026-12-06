@@ -945,7 +945,16 @@ export class MockErpApiClient implements ErpApiService {
     const list = params?.status
       ? this.manufacturingOrders.filter((m) => m.status === params.status)
       : this.manufacturingOrders;
-    return wrapSuccess(deepClone(list));
+    // Required lots are re-shaped from live component stock so a lot received
+    // from a purchase order is immediately selectable on an open MO.
+    const shaped = list.map((mo) => {
+      const copy = deepClone(mo);
+      if (copy.status !== 'DONE' && copy.status !== 'TRANSFERRED' && copy.status !== 'CANCELLED') {
+        copy.requiredLots = this.buildDefaultRequiredLots();
+      }
+      return copy;
+    });
+    return wrapSuccess(shaped);
   }
 
   async updateWorkOrderStep(
@@ -1344,6 +1353,20 @@ export class MockErpApiClient implements ErpApiService {
         this.fail('VALIDATION', 'الصنف غير موجود.');
       }
       const qty = payload.serials?.length ?? payload.qty ?? 1;
+      if (payload.serials && payload.serials.length > 0) {
+        const toLocation = payload.to === 'SHOWROOM' ? 'SHOWROOM' : 'WORKSHOP';
+        for (const serial of payload.serials) {
+          const unit = this.serials.find(
+            (s) => s.serial.toUpperCase() === serial.trim().toUpperCase(),
+          );
+          if (!unit) {
+            this.fail('SERIAL_NOT_AVAILABLE', `السيريال ${serial} غير موجود في المخزون.`);
+          }
+          unit.location = toLocation;
+          const trace = this.serialTraces[unit.serial];
+          if (trace) trace.currentLocation = toLocation;
+        }
+      }
       if (payload.from === 'WORKSHOP' && payload.to === 'SHOWROOM') {
         item.qtyWorkshop = Math.max(0, item.qtyWorkshop - qty);
         item.qtyShowroom += qty;

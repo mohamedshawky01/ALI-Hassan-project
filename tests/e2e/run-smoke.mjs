@@ -18,6 +18,11 @@ const SUITES = [
     marker: 'E2E_ORDERS_MANUFACTURING_PASS',
     label: 'orders-manufacturing',
   },
+  {
+    file: 'tests/e2e/inventory-purchases.pw.js',
+    marker: 'E2E_INVENTORY_PURCHASES_PASS',
+    label: 'inventory-purchases',
+  },
 ];
 
 async function isServerUp(url) {

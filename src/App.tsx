@@ -8,7 +8,9 @@ import { CashSalePage } from './features/cash-sale/CashSalePage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { ManufacturingPage } from './features/manufacturing/ManufacturingPage';
 import { SalesOrdersPage } from './features/orders/SalesOrdersPage';
+import { InventoryPage } from './features/inventory/InventoryPage';
 import { PlaceholderModulePage } from './features/placeholders/PlaceholderModulePage';
+import { PurchasesPage } from './features/purchases/PurchasesPage';
 import { ApiClientProvider } from './services/api/ApiClientContext';
 
 const AuthenticatedRoutes: React.FC = () => {
@@ -35,27 +37,8 @@ const AuthenticatedRoutes: React.FC = () => {
         <Route path="/orders/:id" element={<SalesOrdersPage />} />
         <Route path="/manufacturing" element={<ManufacturingPage />} />
         <Route path="/manufacturing/:id" element={<ManufacturingPage />} />
-        <Route
-          path="/inventory"
-          element={
-            <PlaceholderModulePage
-              titleAr="المخزون والسيريال واللوطات"
-              descriptionAr="جرد الثلاجات الجاهزة بالسيريال ومكونات التجميع باللوط، تتبع الاستدعاء، والتسويات المخزنية."
-              milestoneNumber={4}
-            />
-          }
-        />
-        <Route
-          path="/purchases"
-          element={
-            <PlaceholderModulePage
-              titleAr="المشتريات والاستلام"
-              descriptionAr="أوامر شراء المكونات واستلام الشحنات مع تسجيل أرقام اللوط."
-              milestoneNumber={4}
-              requiredPermissions={['po.create', 'po.receive']}
-            />
-          }
-        />
+        <Route path="/inventory" element={<InventoryPage />} />
+        <Route path="/purchases" element={<PurchasesPage />} />
         <Route
           path="/warranty"
           element={

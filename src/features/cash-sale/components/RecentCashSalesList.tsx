@@ -11,12 +11,14 @@ export interface RecentCashSalesListProps {
   receipts: CashSaleReceiptDto[];
   isLoading: boolean;
   onInspectReceipt: (receipt: CashSaleReceiptDto) => void;
+  onReturnReceipt?: (receipt: CashSaleReceiptDto) => void;
 }
 
 export const RecentCashSalesList: React.FC<RecentCashSalesListProps> = ({
   receipts,
   isLoading,
   onInspectReceipt,
+  onReturnReceipt,
 }) => {
   return (
     <section
@@ -88,14 +90,25 @@ export const RecentCashSalesList: React.FC<RecentCashSalesListProps> = ({
                     </td>
 
                     <td className="px-4 py-3 text-left">
-                      <button
-                        type="button"
-                        onClick={() => onInspectReceipt(receipt)}
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-[#0F766E] hover:text-[#0F766E]"
-                      >
-                        <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{policy.canPrint ? 'معاينة / طباعة' : 'عرض سبب المنع'}</span>
-                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onInspectReceipt(receipt)}
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-[#0F766E] hover:text-[#0F766E]"
+                        >
+                          <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{policy.canPrint ? 'معاينة / طباعة' : 'عرض سبب المنع'}</span>
+                        </button>
+                        {onReturnReceipt && (
+                          <button
+                            type="button"
+                            onClick={() => onReturnReceipt(receipt)}
+                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#0F766E] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F766E] hover:bg-[#0F766E]/10"
+                          >
+                            إلغاء / مرتجع
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );

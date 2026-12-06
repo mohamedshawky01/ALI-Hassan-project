@@ -34,6 +34,7 @@ import type {
   ReturnPreviewDto,
   ReturnPreviewPayload,
   ReturnResultDto,
+  ReversalAction,
   ReversalOptionsDto,
   ReversibleDocumentType,
   SalesOrderDto,
@@ -961,36 +962,39 @@ export class MockErpApiClient implements ErpApiService {
     moId: string,
     workOrderId: string,
     status: WorkOrderStatus,
+    idempotencyKey: string,
   ): Promise<ApiResponse<ManufacturingOrderDto>> {
     await this.simulateNetwork();
     this.requirePermission('mo.complete');
-    const mo = this.manufacturingOrders.find((m) => m.id === moId);
-    if (!mo) {
-      this.fail('VALIDATION', 'أمر التصنيع غير موجود.');
-    }
-    if (mo.status === 'DONE' || mo.status === 'TRANSFERRED' || mo.status === 'CANCELLED') {
-      this.fail('VALIDATION', 'لا يمكن تعديل خطوات أمر تصنيع مكتمل أو ملغى.');
-    }
-    const step = mo.workOrders.find((w) => w.id === workOrderId);
-    if (!step) {
-      this.fail('VALIDATION', 'خطوة التشغيل غير موجودة.');
-    }
-    step.status = status;
-    if (status === 'DONE') {
-      step.completedAt = nowIso();
-      const nextStep = mo.workOrders.find(
-        (w) => w.sequence > step.sequence && w.status === 'PENDING',
-      );
-      if (nextStep) {
-        nextStep.status = 'READY';
+    return this.runIdempotentMutation(idempotencyKey, 'MO_UPDATE_WORK_ORDER_STEP', () => {
+      const mo = this.manufacturingOrders.find((m) => m.id === moId);
+      if (!mo) {
+        this.fail('VALIDATION', 'أمر التصنيع غير موجود.');
       }
-    } else {
-      step.completedAt = undefined;
-    }
-    if (mo.status === 'PLANNED') {
-      mo.status = 'IN_PROGRESS';
-    }
-    return wrapSuccess(deepClone(mo));
+      if (mo.status === 'DONE' || mo.status === 'TRANSFERRED' || mo.status === 'CANCELLED') {
+        this.fail('VALIDATION', 'لا يمكن تعديل خطوات أمر تصنيع مكتمل أو ملغى.');
+      }
+      const step = mo.workOrders.find((w) => w.id === workOrderId);
+      if (!step) {
+        this.fail('VALIDATION', 'خطوة التشغيل غير موجودة.');
+      }
+      step.status = status;
+      if (status === 'DONE') {
+        step.completedAt = nowIso();
+        const nextStep = mo.workOrders.find(
+          (w) => w.sequence > step.sequence && w.status === 'PENDING',
+        );
+        if (nextStep) {
+          nextStep.status = 'READY';
+        }
+      } else {
+        step.completedAt = undefined;
+      }
+      if (mo.status === 'PLANNED') {
+        mo.status = 'IN_PROGRESS';
+      }
+      return { result: deepClone(mo), refId: mo.id };
+    });
   }
 
   async completeManufacturingOrder(
@@ -1904,12 +1908,52 @@ export class MockErpApiClient implements ErpApiService {
   ): Promise<ApiResponse<ReversalOptionsDto>> {
     await this.simulateNetwork();
     const session = this.requireSession();
+    const target = this.findReversalTarget(documentType, documentId);
+    if (!target) {
+      this.fail('VALIDATION', 'المستند غير موجود.');
+    }
+    const allowedActions: ReversalAction[] = ['RETURN_AND_CREDIT_NOTE', 'CANCEL_AND_REISSUE'];
+    if (documentType === 'ORDER' && target.status === 'DRAFT') {
+      allowedActions.unshift('CANCEL_BEFORE_DELIVERY');
+    }
+    if (target.serials.some((serial) => this.isSerialUnderWarranty(serial))) {
+      allowedActions.push('WARRANTY_REPLACEMENT');
+    }
     return wrapSuccess({
       documentType,
       documentId,
-      allowedActions: ['RETURN_AND_CREDIT_NOTE', 'CANCEL_AND_REISSUE'],
+      allowedActions,
       requiresApproval: !session.permissions.includes('returns.approve'),
     });
+  }
+
+  private findReversalTarget(
+    documentType: ReversibleDocumentType,
+    documentId: string,
+  ): { status?: string; serials: string[] } | undefined {
+    if (documentType === 'ORDER') {
+      const order = this.orders.find((o) => o.id === documentId);
+      if (!order) return undefined;
+      return { status: order.status, serials: order.lines.flatMap((l) => l.assignedSerials) };
+    }
+    if (documentType === 'CASH_SALE') {
+      const receipt = this.cashSales.find((c) => c.id === documentId);
+      if (!receipt) return undefined;
+      return { serials: receipt.totals.items.map((i) => i.serial) };
+    }
+    const repair = this.repairs.find((r) => r.id === documentId);
+    if (!repair) return undefined;
+    return { serials: [repair.serial] };
+  }
+
+  private isSerialUnderWarranty(serial: string): boolean {
+    const unit = this.serials.find(
+      (s) => s.serial.toUpperCase() === serial.trim().toUpperCase(),
+    );
+    if (!unit) return false;
+    const expiry = new Date(unit.manufacturedAt);
+    expiry.setMonth(expiry.getMonth() + 6);
+    return expiry.getTime() >= Date.now();
   }
 
   async previewReturn(payload: ReturnPreviewPayload): Promise<ApiResponse<ReturnPreviewDto>> {
@@ -1935,7 +1979,12 @@ export class MockErpApiClient implements ErpApiService {
       return {
         result: {
           returnId: `ret-${Date.now()}`,
-          creditNoteNumber: `CN-2026-00${this.cashSales.length + 1}`,
+          ...(payload.action === 'RETURN_AND_CREDIT_NOTE'
+            ? { creditNoteNumber: `CN-2026-00${this.cashSales.length + 1}` }
+            : {}),
+          ...(payload.action === 'WARRANTY_REPLACEMENT'
+            ? { replacementSerial: payload.replacementSerial }
+            : {}),
           eta: {
             documentKind: 'CREDIT_NOTE',
             status: 'PENDING',

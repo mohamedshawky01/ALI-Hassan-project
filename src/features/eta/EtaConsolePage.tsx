@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
 import { MoneyDisplay } from '../../components/MoneyDisplay';
 import { useErpApi } from '../../services/api/ApiClientContext';
@@ -111,6 +112,14 @@ export const EtaConsolePage: React.FC = () => {
                 {etaRequiredActionMessage(row.eta)}
               </div>
             )}
+            <div className="mt-2">
+              <Link
+                to={`/eta/${row.documentType}/${row.documentId}`}
+                className="text-sm font-bold text-[#0F766E] underline"
+              >
+                تفاصيل المستند
+              </Link>
+            </div>
             <div className="mt-2">
               <PermissionGate permission="eta.retry" mode="hide">
                 <button

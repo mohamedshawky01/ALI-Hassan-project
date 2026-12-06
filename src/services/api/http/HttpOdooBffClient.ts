@@ -109,7 +109,7 @@ export class HttpOdooBffClient implements ErpApiService {
   listManufacturingOrders(_params?: { status?: MoStatus }): Promise<ApiResponse<ManufacturingOrderDto[]>> {
     return notImplemented();
   }
-  updateWorkOrderStep(_moId: string, _workOrderId: string, _status: WorkOrderStatus): Promise<ApiResponse<ManufacturingOrderDto>> {
+  updateWorkOrderStep(_moId: string, _workOrderId: string, _status: WorkOrderStatus, _idempotencyKey: string): Promise<ApiResponse<ManufacturingOrderDto>> {
     return notImplemented();
   }
   completeManufacturingOrder(_moId: string, _payload: CompleteMoPayload): Promise<ApiResponse<ManufacturingOrderDto>> {

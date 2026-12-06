@@ -11,7 +11,7 @@ import type {
   ReturnedUnitDisposition,
   ReturnPreviewDto,
   ReturnPreviewPayload,
-  SalesOrderDto,
+  ReversibleDocumentType,
 } from '../../../services/api/types';
 
 const ACTION_LABELS_AR: Record<ReversalAction, string> = {
@@ -37,13 +37,17 @@ const DISPOSITION_OPTIONS: Array<{ value: ReturnedUnitDisposition; labelAr: stri
 
 export interface ReturnCreditNoteDrawerProps {
   isOpen: boolean;
-  order: SalesOrderDto;
+  documentType: ReversibleDocumentType;
+  documentId: string;
+  documentNumber?: string;
   onClose: () => void;
 }
 
 export const ReturnCreditNoteDrawer: React.FC<ReturnCreditNoteDrawerProps> = ({
   isOpen,
-  order,
+  documentType,
+  documentId,
+  documentNumber,
   onClose,
 }) => {
   const api = useErpApi();
@@ -52,6 +56,7 @@ export const ReturnCreditNoteDrawer: React.FC<ReturnCreditNoteDrawerProps> = ({
   const [options, setOptions] = useState<ReversalOptionsDto | null>(null);
   const [optionsErrorAr, setOptionsErrorAr] = useState<string | null>(null);
   const [action, setAction] = useState<ReversalAction | ''>('');
+  const [replacementSerial, setReplacementSerial] = useState('');
   const [serialsText, setSerialsText] = useState('');
   const [reasonCode, setReasonCode] = useState<ReturnPreviewPayload['reasonCode']>('CUSTOMER_CHANGED_MIND');
   const [disposition, setDisposition] = useState<ReturnedUnitDisposition>('RESTOCK_SHOWROOM');
@@ -68,12 +73,13 @@ export const ReturnCreditNoteDrawer: React.FC<ReturnCreditNoteDrawerProps> = ({
     setOptions(null);
     setPreview(null);
     setAction('');
+    setReplacementSerial('');
     setApprovalToken('');
     setErrorAr(null);
     setResultNote(null);
     void (async () => {
       try {
-        const res = await api.getReversalOptions('ORDER', order.id);
+        const res = await api.getReversalOptions(documentType, documentId);
         if (cancelled) return;
         if (res.data) {
           setOptions(res.data);
@@ -88,7 +94,7 @@ export const ReturnCreditNoteDrawer: React.FC<ReturnCreditNoteDrawerProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, api, order.id]);
+  }, [isOpen, api, documentType, documentId]);
 
   if (!isOpen) return null;
 
@@ -105,8 +111,8 @@ export const ReturnCreditNoteDrawer: React.FC<ReturnCreditNoteDrawerProps> = ({
     }
     try {
       const previewRes = await api.previewReturn({
-        documentType: 'ORDER',
-        documentId: order.id,
+        documentType,
+        documentId,
         action,
         serials,
         reasonCode,
@@ -126,19 +132,24 @@ export const ReturnCreditNoteDrawer: React.FC<ReturnCreditNoteDrawerProps> = ({
       setErrorAr('عرض التفاصيل أولاً.');
       return;
     }
+    if (action === 'WARRANTY_REPLACEMENT' && !replacementSerial.trim()) {
+      setErrorAr('أدخل السيريال المستبدل بجزء جديد.');
+      return;
+    }
     if (preview.requiresApproval && !approvalToken.trim()) {
       setErrorAr('هذا الإجراء يتطلب موافقة — أدخل رمز الموافقة.');
       return;
     }
     const payloadWithoutKey: Omit<CreateReturnPayload, 'idempotencyKey'> = {
-      documentType: 'ORDER',
-      documentId: order.id,
+      documentType,
+      documentId,
       action,
       serials,
       reasonCode,
       disposition,
       noteAr: noteAr.trim() || undefined,
       ...(action === 'RETURN_AND_CREDIT_NOTE' ? { refundMethod } : {}),
+      ...(action === 'WARRANTY_REPLACEMENT' ? { replacementSerial: replacementSerial.trim() } : {}),
       ...(preview.requiresApproval ? { approvalToken: approvalToken.trim() } : {}),
     };
     const idempotencyKey = idempotencyStore.getOrCreateKey(
@@ -198,7 +209,7 @@ export const ReturnCreditNoteDrawer: React.FC<ReturnCreditNoteDrawerProps> = ({
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-[#0F172A]">
-              إلغاء / مرتجع — {order.orderNumber}
+              إلغاء / مرتجع — {documentNumber ?? documentId}
             </h2>
             <p className="mt-0.5 text-xs text-[#64748B]">الإجراء المطلوب حسب خيارات المستند</p>
           </div>
@@ -249,6 +260,21 @@ export const ReturnCreditNoteDrawer: React.FC<ReturnCreditNoteDrawerProps> = ({
               className="min-h-[44px] w-full rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm text-[#0F172A]"
             />
           </div>
+
+          {action === 'WARRANTY_REPLACEMENT' && (
+            <div>
+              <label htmlFor="return-replacement-serial" className="block text-xs font-bold text-[#0F172A]">
+                السيريال المستبدل بجزء جديد *
+              </label>
+              <input
+                id="return-replacement-serial"
+                type="text"
+                value={replacementSerial}
+                onChange={(e) => setReplacementSerial(e.target.value)}
+                className="min-h-[44px] w-full rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm text-[#0F172A]"
+              />
+            </div>
+          )}
 
           <div>
             <label htmlFor="return-reason" className="block text-xs font-bold text-[#0F172A]">

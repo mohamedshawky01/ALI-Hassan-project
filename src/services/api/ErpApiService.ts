@@ -74,7 +74,7 @@ export interface ErpApiService {
 
   // Manufacturing / Assembly
   listManufacturingOrders(params?: { status?: MoStatus }): Promise<ApiResponse<ManufacturingOrderDto[]>>;
-  updateWorkOrderStep(moId: string, workOrderId: string, status: WorkOrderStatus): Promise<ApiResponse<ManufacturingOrderDto>>;
+  updateWorkOrderStep(moId: string, workOrderId: string, status: WorkOrderStatus, idempotencyKey: string): Promise<ApiResponse<ManufacturingOrderDto>>;
   completeManufacturingOrder(moId: string, payload: CompleteMoPayload): Promise<ApiResponse<ManufacturingOrderDto>>;
   transferMoToShowroom(moId: string, idempotencyKey: string): Promise<ApiResponse<ManufacturingOrderDto>>;
   createManufacturingOrder(payload: CreateMoPayload): Promise<ApiResponse<ManufacturingOrderDto>>;

@@ -13,6 +13,7 @@ import {
 import { ConfirmActionDialog } from '../../../components/ConfirmActionDialog';
 import { LtrText } from '../../../components/LtrText';
 import { useErpApi } from '../../../services/api/ApiClientContext';
+import { idempotencyStore } from '../../../services/resilience/IdempotencyStore';
 import { isErpApiError } from '../../../services/api/errors';
 import type { ManufacturingOrderDto, WorkOrderStatus } from '../../../services/api/types';
 import { formatDateTime, formatNumber } from '../../../utils/format';
@@ -56,11 +57,22 @@ export const MoDetailPanel: React.FC<MoDetailPanelProps> = ({
     if (updatingStepId) return;
     setUpdatingStepId(workOrderId);
     setStepErrorAr(null);
+    const idempotencyKey = idempotencyStore.getOrCreateKey(
+      'manufacturing.updateWorkOrderStep',
+      { moId: mo.id, workOrderId, status: nextStatus },
+      'تحديث خطوة التشغيل',
+    );
+    idempotencyStore.markInFlight('manufacturing.updateWorkOrderStep');
     try {
-      const res = await api.updateWorkOrderStep(mo.id, workOrderId, nextStatus);
+      const res = await api.updateWorkOrderStep(mo.id, workOrderId, nextStatus, idempotencyKey);
+      idempotencyStore.markResolved('manufacturing.updateWorkOrderStep');
       onMoUpdated(res.data);
     } catch (err) {
-      if (notifyApiError(err)) return;
+      if (notifyApiError(err)) {
+        idempotencyStore.markResolved('manufacturing.updateWorkOrderStep');
+        return;
+      }
+      idempotencyStore.markUnknownOutcome('manufacturing.updateWorkOrderStep', 'تحديث خطوة التشغيل');
       setStepErrorAr(isErpApiError(err) ? err.messageAr : 'تعذر تحديث خطوة التشغيل.');
     } finally {
       setUpdatingStepId(null);

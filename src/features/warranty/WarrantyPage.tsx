@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { PlusCircle, Wrench } from 'lucide-react';
 import { ConfirmActionDialog } from '../../components/ConfirmActionDialog';
 import { MoneyDisplay } from '../../components/MoneyDisplay';
@@ -122,6 +123,12 @@ export const WarrantyPage: React.FC = () => {
                       <div>الإجمالي المدفوع شامل الضريبة: <MoneyDisplay amount={repair.totalPayableInclVatEgp} /></div>
                     </div>
                     <div className="flex gap-2">
+                      <Link
+                        to={`/warranty/repairs/${repair.id}`}
+                        className="min-h-[44px] rounded-lg border border-[#E2E8F0] px-4 py-2 text-sm font-bold text-[#0F172A] hover:border-[#0F766E] hover:text-[#0F766E]"
+                      >
+                        تفاصيل
+                      </Link>
                       {canAddLine && (
                         <PermissionGate permission="repair.edit" mode="hide">
                           <button

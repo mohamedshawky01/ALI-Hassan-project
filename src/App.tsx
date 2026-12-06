@@ -9,7 +9,8 @@ import { DashboardPage } from './features/dashboard/DashboardPage';
 import { ManufacturingPage } from './features/manufacturing/ManufacturingPage';
 import { SalesOrdersPage } from './features/orders/SalesOrdersPage';
 import { InventoryPage } from './features/inventory/InventoryPage';
-import { PlaceholderModulePage } from './features/placeholders/PlaceholderModulePage';
+import { RepairDetailPage } from './features/warranty/RepairDetailPage';
+import { EtaDocumentDetailPage } from './features/eta/EtaDocumentDetailPage';
 import { PurchasesPage } from './features/purchases/PurchasesPage';
 import { WarrantyPage } from './features/warranty/WarrantyPage';
 import { EtaConsolePage } from './features/eta/EtaConsolePage';
@@ -47,26 +48,12 @@ const AuthenticatedRoutes: React.FC = () => {
         />
         <Route
           path="/warranty/repairs/:id"
-          element={
-            <PlaceholderModulePage
-              titleAr="تفاصيل أمر الصيانة"
-              descriptionAr="قطع الغيار وبنود الصيانة المجانية والمدفوعة."
-              milestoneNumber={5}
-              requiredPermissions={['repair.create', 'repair.edit', 'repair.close']}
-            />
-          }
+          element={<RepairDetailPage />}
         />
         <Route path="/eta" element={<EtaConsolePage />} />
         <Route
           path="/eta/:docType/:id"
-          element={
-            <PlaceholderModulePage
-              titleAr="تفاصيل مستند ETA"
-              descriptionAr="تفاصيل حالة الاعتماد والخطأ الضريبي والإجراء المطلوب."
-              milestoneNumber={5}
-              requiredPermissions={['eta.view']}
-            />
-          }
+          element={<EtaDocumentDetailPage />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -27,7 +27,7 @@ export interface MockUserAccount {
   discountLimitPercent: number;
 }
 
-const ALL_PERMISSIONS: Permission[] = [
+export const ALL_PERMISSIONS: Permission[] = [
   'cost.view',
   'margin.view',
   'sale.create',

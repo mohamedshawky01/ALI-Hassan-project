@@ -30,12 +30,14 @@ import {
 import { CashSaleCartPanel } from './components/CashSaleCartPanel';
 import { CheckoutSummaryPanel } from './components/CheckoutSummaryPanel';
 import { RecentCashSalesList } from './components/RecentCashSalesList';
+import { ReturnCreditNoteDrawer } from '../orders/components/ReturnCreditNoteDrawer';
 import { SerialConflictDialog } from './components/SerialConflictDialog';
 
 export const CashSalePage: React.FC = () => {
   const api = useErpApi();
   const { session, reauthRequired, hasPermission, notifyApiError } = useAuth();
   const canSell = hasPermission('sale.create');
+  const canReturn = hasPermission('returns.create');
 
   // Workspace reference data
   const [stockItems, setStockItems] = useState<StockItemDto[]>([]);
@@ -72,6 +74,7 @@ export const CashSalePage: React.FC = () => {
     messageAr: string;
   }>({ open: false, serials: [], messageAr: '' });
   const [printModalReceipt, setPrintModalReceipt] = useState<CashSaleReceiptDto | null>(null);
+  const [returnDrawerFor, setReturnDrawerFor] = useState<CashSaleReceiptDto | null>(null);
 
   const prevUserIdRef = useRef<string | null>(null);
 
@@ -528,9 +531,18 @@ export const CashSalePage: React.FC = () => {
             receipts={recentSales}
             isLoading={isLoadingInitial}
             onInspectReceipt={(receipt) => setPrintModalReceipt(receipt)}
+            onReturnReceipt={canReturn ? (receipt) => setReturnDrawerFor(receipt) : undefined}
           />
         </div>
       </DataStateContainer>
+
+      <ReturnCreditNoteDrawer
+        isOpen={returnDrawerFor !== null}
+        documentType="CASH_SALE"
+        documentId={returnDrawerFor?.id ?? ''}
+        documentNumber={returnDrawerFor?.invoiceNumber}
+        onClose={() => setReturnDrawerFor(null)}
+      />
 
       <SerialConflictDialog
         isOpen={conflictState.open}

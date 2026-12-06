@@ -602,7 +602,9 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
 
       <ReturnCreditNoteDrawer
         isOpen={returnDrawerOpen}
-        order={order}
+        documentType="ORDER"
+        documentId={order.id}
+        documentNumber={order.orderNumber}
         onClose={() => setReturnDrawerOpen(false)}
       />
     </>

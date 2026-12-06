@@ -11,6 +11,8 @@ import { SalesOrdersPage } from './features/orders/SalesOrdersPage';
 import { InventoryPage } from './features/inventory/InventoryPage';
 import { PlaceholderModulePage } from './features/placeholders/PlaceholderModulePage';
 import { PurchasesPage } from './features/purchases/PurchasesPage';
+import { WarrantyPage } from './features/warranty/WarrantyPage';
+import { EtaConsolePage } from './features/eta/EtaConsolePage';
 import { ApiClientProvider } from './services/api/ApiClientContext';
 
 const AuthenticatedRoutes: React.FC = () => {
@@ -41,14 +43,7 @@ const AuthenticatedRoutes: React.FC = () => {
         <Route path="/purchases" element={<PurchasesPage />} />
         <Route
           path="/warranty"
-          element={
-            <PlaceholderModulePage
-              titleAr="الضمان والصيانة"
-              descriptionAr="فحص ضمان 6 أشهر بالسيريال، أوامر الصيانة، قائمة الاستثناءات، وإغلاق وفوترة الإصلاحات."
-              milestoneNumber={5}
-              requiredPermissions={['repair.create', 'repair.edit', 'repair.close']}
-            />
-          }
+          element={<WarrantyPage />}
         />
         <Route
           path="/warranty/repairs/:id"
@@ -61,17 +56,7 @@ const AuthenticatedRoutes: React.FC = () => {
             />
           }
         />
-        <Route
-          path="/eta"
-          element={
-            <PlaceholderModulePage
-              titleAr="الفاتورة الإلكترونية (ETA)"
-              descriptionAr="سجل الفواتير والإيصالات والإشعارات الدائنة الإلكترونية وإعادة الإرسال."
-              milestoneNumber={5}
-              requiredPermissions={['eta.view']}
-            />
-          }
-        />
+        <Route path="/eta" element={<EtaConsolePage />} />
         <Route
           path="/eta/:docType/:id"
           element={

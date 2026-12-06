@@ -9,6 +9,7 @@ import {
   PackageCheck,
   Printer,
   ShieldCheck,
+  Undo2,
   X,
 } from 'lucide-react';
 import { ConfirmActionDialog } from '../../../components/ConfirmActionDialog';
@@ -31,6 +32,7 @@ import {
   ORDER_STATUS_META,
   PAYMENT_STATUS_META,
 } from '../orderHelpers';
+import { ReturnCreditNoteDrawer } from './ReturnCreditNoteDrawer';
 
 export interface OrderDetailPanelProps {
   order: SalesOrderDto;
@@ -61,6 +63,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
     useState<CancelOrderPayload['reasonCode']>('CUSTOMER_REQUEST');
   const [cancelNote, setCancelNote] = useState('');
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
+  const [returnDrawerOpen, setReturnDrawerOpen] = useState(false);
 
   const statusMeta = ORDER_STATUS_META[order.status];
   const paymentMeta = PAYMENT_STATUS_META[order.paymentStatus];
@@ -170,6 +173,17 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                 </button>
               </PermissionGate>
             )}
+
+            <PermissionGate permission="returns.create" mode="hide">
+              <button
+                type="button"
+                onClick={() => setReturnDrawerOpen(true)}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#0F766E]/30 bg-white px-3.5 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#0F766E]/5"
+              >
+                <Undo2 className="h-4 w-4" aria-hidden="true" />
+                <span>إلغاء / مرتجع</span>
+              </button>
+            </PermissionGate>
 
             {canCancel && (
               <PermissionGate permission="order.cancel">
@@ -584,6 +598,12 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
         }}
         onSuccess={(updated) => onOrderUpdated(updated)}
         onClose={() => setCancelConfirmOpen(false)}
+      />
+
+      <ReturnCreditNoteDrawer
+        isOpen={returnDrawerOpen}
+        order={order}
+        onClose={() => setReturnDrawerOpen(false)}
       />
     </>
   );

@@ -23,6 +23,11 @@ const SUITES = [
     marker: 'E2E_INVENTORY_PURCHASES_PASS',
     label: 'inventory-purchases',
   },
+  {
+    file: 'tests/e2e/warranty-eta.pw.js',
+    marker: 'E2E_WARRANTY_ETA_PASS',
+    label: 'warranty-eta',
+  },
 ];
 
 async function isServerUp(url) {

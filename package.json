@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit && eslint .",
-    "test:unit": "tsx --test tests/lint/financial-rules.test.ts tests/unit/authMode.test.tsx tests/unit/cashSale.test.tsx tests/unit/ordersAndManufacturing.test.tsx src/utils/format.test.ts tests/unit/inventoryPurchases.test.tsx tests/unit/warrantyEta.test.ts src/services/resilience/IdempotencyStore.test.ts src/services/resilience/RequestSequencer.test.ts src/features/auth/permissions.test.ts src/services/api/apiClient.test.ts",
+    "test:unit": "tsx --test tests/lint/financial-rules.test.ts tests/unit/authMode.test.tsx tests/unit/cashSale.test.tsx tests/unit/ordersAndManufacturing.test.tsx src/utils/format.test.ts tests/unit/inventoryPurchases.test.tsx tests/unit/warrantyEta.test.ts tests/unit/milestone5Gaps.test.ts tests/unit/permissionsMatrix.test.ts src/services/resilience/IdempotencyStore.test.ts src/services/resilience/RequestSequencer.test.ts src/features/auth/permissions.test.ts src/services/api/apiClient.test.ts",
     "test:e2e": "node tests/e2e/run-smoke.mjs"
   },
   "dependencies": {

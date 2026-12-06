@@ -100,7 +100,7 @@ test('MockErpApiClient M5 warranty check, repair order lifecycle and ETA retry',
   }
 
   // Reversal options + preview + create return (owner has returns.approve)
-  const reversalRes = await client.getReversalOptions('ORDER', 'so-1');
+  const reversalRes = await client.getReversalOptions('ORDER', 'ord-142');
   assert.ok(reversalRes.data.allowedActions.includes('RETURN_AND_CREDIT_NOTE'));
   const previewRes = await client.previewReturn({
     documentType: 'ORDER',

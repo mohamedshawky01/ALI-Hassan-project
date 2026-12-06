@@ -28,6 +28,11 @@ const SUITES = [
     marker: 'E2E_WARRANTY_ETA_PASS',
     label: 'warranty-eta',
   },
+  {
+    file: 'tests/e2e/milestone5gaps.pw.js',
+    marker: 'E2E_MILESTONE5_GAPS_PASS',
+    label: 'milestone5-gaps',
+  },
 ];
 
 async function isServerUp(url) {

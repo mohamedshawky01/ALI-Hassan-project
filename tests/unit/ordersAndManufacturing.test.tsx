@@ -44,6 +44,7 @@ test('MockErpApiClient Flow A (MTS internal restock MO): create -> work order st
     createdMo.id,
     createdMo.workOrders[0].id,
     'DONE',
+    'idem-mo-step-flow-a',
   );
   assert.equal(step1.data.status, 'IN_PROGRESS');
   assert.equal(step1.data.workOrders[1].status, 'READY');
